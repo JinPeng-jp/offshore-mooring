@@ -1,0 +1,36 @@
+{
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com",
+  "assets": [
+    {
+      "file": "rock_boulder_dry_diff_2k.jpg",
+      "bytes": 3437626,
+      "sha256": "c66de7f7b48ef1ba542c17af780787ca6d43da2160a46ff3544dd9fcdf65ca30"
+    },
+    {
+      "file": "rock_boulder_dry_nor_gl_2k.jpg",
+      "bytes": 3307320,
+      "sha256": "72a3c96d563fc17ac36c568802e106222e6480512d98e07318e1f431cea33dd6"
+    },
+    {
+      "file": "rock_boulder_dry_rough_2k.jpg",
+      "bytes": 2706723,
+      "sha256": "63bb4105e6f60b5968da785afc292b94026a5afa6f18388e98b00232e9e2c433"
+    },
+    {
+      "file": "rock_ground_diff_2k.jpg",
+      "bytes": 3133031,
+      "sha256": "258eb28b52706570d721e0b0f5e08ebcc9d4e3829c11abc54a8ca103fd552f06"
+    },
+    {
+      "file": "rock_ground_nor_gl_2k.jpg",
+      "bytes": 5493497,
+      "sha256": "08b5280aad66563d642398d3bb018568e54df8aa3140c077adabe39598c7449d"
+    },
+    {
+      "file": "rock_ground_rough_2k.jpg",
+      "bytes": 1999068,
+      "sha256": "b4b3731741aab37601b354b0130aeda058137795bdf8350e817260442576cb2d"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=Offshore Mooring 3D simulation laboratory
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/offshore-mooring
+ExecStart=/usr/bin/python3 -m app.server --host 0.0.0.0 --port 8092
+Restart=on-failure
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

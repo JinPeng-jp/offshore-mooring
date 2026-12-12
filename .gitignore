@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+.qa/
+.reading/
+artifacts/
+*.docx
+*.pdf
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.vscode/
+.idea/

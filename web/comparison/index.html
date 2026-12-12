@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海上风电巡检仿真 · 场景对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10202a;color:#e6edf0;font:15px/1.6 "Microsoft YaHei","Noto Sans CJK SC",sans-serif}main{margin:auto;max-width:1344px;padding:26px 3vw}h1{font-weight:500;font-size:22px;margin:0 0 14px}nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button{color:#c3d2dc;font:inherit;font-size:14px;border-radius:4px;border:1px solid #456475;background:transparent;padding:5px 14px;cursor:pointer}button[aria-pressed=true]{background:#b8dce8;color:#142b35;border-color:#b8dce8}section{position:relative;aspect-ratio:16/9;overflow:hidden;margin:16px 0 0;border-radius:6px;background:#162c39;--cut:36%}img,input{position:absolute;inset:0;width:100%;height:100%}#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}input{opacity:0;cursor:ew-resize;margin:0}section:focus-within{outline:2px solid #b6deef}i{position:absolute;top:0;bottom:0;left:var(--cut);border-left:2px solid white;filter:drop-shadow(1px 2px 3px #14263480)}i::after{content:"↔";position:absolute;top:50%;width:36px;line-height:36px;color:#15313e;background:white;text-align:center;border-radius:50%;font-style:normal;font-size:21px;transform:translate(-50%,-50%)}span{position:absolute;top:12px;background:#11242cde;padding:4px 11px;border-radius:3px}#left{left:12px}#right{right:12px}footer{justify-content:space-between;font-size:13px;color:#aec6d2;margin-top:10px}a{color:#c4e6f6}p{margin:4px 0}small{color:#92acba}
+</style></head>
+<body><main><h1>海上风电巡检仿真　场景对照</h1>
+<nav aria-label="视角"></nav>
+<section><img id="current" alt="更新后的画面"><img id="old" alt="更新前的画面"><span id="left">更新前</span><span id="right">更新后</span><i></i><input type="range" min="0" max="100" value="36" aria-label="左右拖动对照画面"></section>
+<footer><p>拖动分隔线或使用方向键查看前后变化</p><a href="/">返回三维场景</a><a id="full">查看更新后的完整画面</a></footer>
+<p id="note"></p>
+<small>截图来自同一台服务器的浏览器实测。全景保留原有相机位置，其余视角调整了取景。水面、岸线和设备外观为仿真示意。</small></main>
+<script>
+const $=s=>document.querySelector(s);
+for(const [id,name,note] of [
+ ['overview','全景','风机和母船的倒影随波面变化。远景保留原来的风机间距和比例。'],
+ ['vessel','母船','在原船体尺度下补充驾驶台、作业甲板、绞车、门架、缆盘和救生设施。'],
+ ['underwater','水下','桩脚增加贴合地形的抛石层，远处的海面、海床和结构随视距淡出。'],
+ ['cinematic','水下特写','检查灯、摄像头、推进器、管路和机械臂增加了近景细节。'],
+ ['shore','岸基中心','岸基专家中心与运维码头、变电设施、岸滩和后方山地连为一体。']
+]){
+ const button=document.createElement('button');button.textContent=name;
+ button.onclick=()=>{
+   document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===button));
+   $('#current').src='after-'+id+'.png';$('#old').src='before-'+id+'.png';
+   $('#full').href='after-'+id+'.png';$('#note').textContent=note;
+ };
+ $('nav').append(button);
+}
+$('button').click();$('input').oninput=e=>{
+ const v=Number(e.target.value);$('section').style.setProperty('--cut',v+'%');
+ $('#left').hidden=v<12;$('#right').hidden=v>88;
+};
+</script></body></html>

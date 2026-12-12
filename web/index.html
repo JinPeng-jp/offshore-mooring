@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>海上风电巡检仿真</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/interface.css"><script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script></head>
+<body>
+<header><a class="brand" href="/" aria-label="海上风电巡检仿真首页"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M21 17v16M21 17l-2-12c-1-2-3 0-2 3l4 9Zm0 0 11 6c3 1 3-2 0-3l-11-3Zm0 0-9 8c-2 2-4 0-2-2l11-6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 33c4-3 7 3 11 0s7 3 11 0 6 1 8 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>海上风电巡检仿真<small>ROV 作业 · 系缆分析 · 任务回放</small></span></a><div class="header-right"><span class="status-dot"></span><span id="server-status">连接服务器</span><button id="help-button" class="quiet">使用与模型说明</button></div></header>
+<main>
+<aside class="configuration panel">
+ <h1>实验设置</h1><p class="muted">设置场景与作业参数</p>
+ <form id="config-form">
+ <label>作业场景<select name="scene"><option value="windfarm">风电场综合巡检</option><option value="single">单桩基基础验证</option></select></label>
+ <div class="field-pair"><label>水深 <span>m</span><input name="depth" type="number" min="24" max="50" value="36" required></label><label>可用缆长 <span>m</span><input name="cable_length" type="number" min="20" max="160" value="90" required></label></div>
+ <div class="field-pair"><label>ROV 速度 <span>m/s</span><input name="speed" type="number" min="0.4" max="2.5" step="0.1" value="1.2" required></label><label>随机种子<input name="seed" type="number" min="0" max="2147483647" value="2026" required></label></div>
+ <label>作业驻位<select name="stations"><option value="1">S1 · 单驻位</option><option value="2">S1 → S2 · 回收后转场</option></select></label>
+ <div class="divider"></div><div class="section-label">规划与执行</div>
+ <label>路径策略<select name="policy"><option value="tether_guard">几何规划 + 系缆预检 / 回退</option><option value="geometry">几何规划 + 执行时约束检查</option></select></label>
+ <label>任务顺序<select name="order"><option value="priority">优先级优先</option><option value="nearest">最近任务优先</option></select></label>
+ <label class="switch"><span>专家复检事件<small>对 T1 发起一次复检</small></span><input name="reinspection" type="checkbox" checked></label>
+ <label class="switch"><span>船岸弱覆盖窗口<small>85–115 秒暂存诊断反馈</small></span><input name="weak_link" type="checkbox" checked></label>
+ <button class="primary" type="submit" id="run-button"><span>▶</span> 运行实验</button>
+ <button class="secondary" type="button" id="preview-button">更新场景预览</button>
+ </form><p id="notice" role="status" class="notice">合成场景 · 所有长度单位为米</p>
+ <div class="foot-note"><span>模型说明 · 静水条件</span>ROV 动力学与准静态弹性缆；参数为假设值，尚不模拟缆绳接触与打结。</div>
+</aside>
+<section class="workspace">
+ <div class="workspace-heading"><div><div class="section-label">三维场景</div><h2 id="scene-title">海上风电场 · 综合巡检</h2></div><span id="run-status" class="pill">场景预览</span></div>
+ <div class="metrics"><div><small>作业时刻</small><strong id="metric-time">0.0 <em>s</em></strong></div><div><small>任务完成</small><strong id="metric-tasks">0 <em>/ 5</em></strong></div><div><small>实际放缆量</small><strong id="metric-cable">0.0 <em>m</em></strong></div><div><small>累计航程</small><strong id="metric-distance">0.0 <em>m</em></strong></div></div>
+ <div class="viewport" id="viewport"><div class="view-controls"><div class="view-toolbar"><div class="segmented"><button data-view="cinematic">水下特写</button><button data-view="overview" class="active">全景</button><button data-view="underwater">水下</button><button data-view="top">俯视</button><button data-view="rov">跟随 ROV</button><button data-view="vessel">母船</button><button data-view="shore">岸基中心</button></div><div class="view-switches"><label><input type="checkbox" id="show-guides" checked> 标记</label><label><input type="checkbox" id="show-water" checked> 海面</label><label><input type="checkbox" id="show-trail" checked> 轨迹</label><label title="透视显示埋在海床下的集电缆与送出缆，颜色仅作路径示意"><input type="checkbox" id="show-grid"> 海缆透视</label><button id="expand-view" aria-pressed="false">大屏</button><button id="screenshot" title="保存当前三维视图">截图 ↓</button></div></div>
+ <div class="camera-navigation" aria-label="视角操作"><div class="segmented"><button id="nav-rotate" class="active" aria-pressed="true" title="左键拖动旋转；Shift＋左键或右键拖动平移">旋转</button><button id="nav-pan" aria-pressed="false" title="左键或单指拖动平移观察中心">平移</button></div><div class="pan-buttons"><button data-pan="-1,0" aria-label="观察中心向左">←</button><button data-pan="0,1" aria-label="观察中心向上">↑</button><button data-pan="0,-1" aria-label="观察中心向下">↓</button><button data-pan="1,0" aria-label="观察中心向右">→</button></div><label><input id="follow-camera" type="checkbox" checked>随 ROV 移动</label><button id="center-rov" title="重新将观察中心对准 ROV，保持当前距离和方向">对准 ROV</button><small>滚轮缩放 · 右键 / Shift＋拖动平移</small></div></div>
+ <div id="grid-note" hidden class="grid-note">海缆透视 · 蓝色：集电缆 / 橙色：送出缆<br>线路位于海床下，透视颜色仅作路径示意</div><div class="scene-caption"><span class="status-dot"></span><span id="stage-label">外观预览 · ROV 为展示位置</span></div>
+ <div class="legend"><span><i style="background:#f3b35e"></i>系缆</span><span><i style="background:#49dac4"></i>已走轨迹</span><span><i style="background:#76aef5"></i>待检目标</span></div>
+ <div class="physics-status" id="physics-status">静水 · ROV 动力学 / 准静态系缆</div><div class="coordinates" id="coordinates">ENU / 海面 Z = 0 m</div><div id="webgl-error" hidden>三维渲染不可用，请使用开启硬件加速的现代浏览器。</div>
+ </div>
+ <div class="playback"><button id="rewind" aria-label="回到开始">↶</button><button id="play" aria-label="播放回放" disabled>▶</button><span id="time-label">0:00</span><input type="range" id="timeline" min="0" max="0" value="0" step="1" aria-label="回放时刻" disabled><span id="duration-label">0:00</span><select id="play-speed" aria-label="回放速度"><option value="1">1×</option><option value="4" selected>4×</option><option value="10">10×</option><option value="20">20×</option></select><span class="replay-label">实验回放</span></div>
+ <div class="bottom-grid"><section class="events panel"><div class="panel-heading"><h3>作业事件</h3><span id="event-count">暂无事件</span></div><div id="events-list"><p class="empty">运行实验后，在此查看任务、链路和约束事件。</p></div></section><section class="summary panel"><div class="panel-heading"><h3>实验结果</h3><button id="export-json" class="quiet" disabled>JSON ↓</button><button id="export-csv" class="quiet" disabled>CSV ↓</button></div><div id="result-summary" class="empty">执行结果与三维回放来自同一次仿真。</div></section></div>
+</section>
+<aside class="right-sidebar"><section class="panel task-panel"><div class="panel-heading"><h3>巡检任务</h3><span id="task-total">05</span></div><div id="task-list"></div><div class="communication"><span id="link-dot" class="status-dot"></span><div><strong id="link-state">船岸链路可用</strong><small>ROV → 系留光纤 → 母船 → 岸基</small></div></div></section>
+<section class="panel detail-panel"><div class="section-label">选中对象</div><h3 id="selected-title">场景信息</h3><div id="selection-details">点击设施或任务标记查看信息。</div></section>
+<section class="panel history-panel"><div class="panel-heading"><h3>历史实验</h3><button class="quiet" id="refresh-history">刷新</button></div><div id="history-list"><p class="empty">尚无保存记录</p></div></section></aside>
+</main>
+<dialog id="help"><button id="close-help" class="dialog-close" aria-label="关闭">×</button><div class="section-label">模型说明</div><h2>使用与模型说明</h2><p>这是静水条件下的简化受力仿真原型，设备参数尚未实物标定。三维视图读取服务端计算的设备、任务和系缆状态。</p><ul><li>场景、设备尺寸与通信窗口为合成假设，不是实测海域。</li><li>ROV 按质量、附加质量、重浮力、水阻、有限推进力积分运动，并计算偏航惯性；横滚与俯仰暂时保持水平。系缆按自重、浮力、等效运动水阻和弹性求准静态平衡，绞车限速收放。尚不包含缆绳惯性、海流和接触摩擦／打结；遇到接触会中止。</li><li>两种路径策略都是演示基线；所有执行动作均检查基础碰撞与缆长约束。</li><li>巡检使用目标点与服务时间，不代表声呐真实成像或完整表面覆盖。</li><li>母船转场前将 ROV 捕获到理想水下回收座；尚未模拟吊出水面及上甲板。专家复检事件在链路可用且首次诊断结束后触发。</li><li>页面时间轴控制已计算结果的回放；后台计算完成后，记录保存在服务器。</li></ul><p>外观说明：新实验的海床网格由前后端共享，礁石采用保守球形碰撞包络；标记可独立显示。初始 ROV 位置仅用于外观预览，运行后切换到真实计算记录。表面细纹、光束、海面动画不参与动力学计算。</p><p>操作：选择“旋转”或“平移”后用左键／单指拖动；右键或 Shift＋左键也可平移，滚轮缩放。箭头按钮移动观察中心。“随 ROV 移动”保留手动设置的观察偏移；取消后自由观察，“对准 ROV”可重新居中。修改参数后可更新预览或运行新实验；历史实验保留原始配置。</p></dialog>
+<script type="module" src="/app.js"></script></body></html>
